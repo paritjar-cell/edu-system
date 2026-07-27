@@ -1,0 +1,50 @@
+"use client";
+import { useState, useTransition } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { saveProfile } from "./actions";
+
+export default function ProfileSetupForm() {
+  const { update } = useSession();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        setError("");
+        const formData = new FormData(e.currentTarget);
+        startTransition(async () => {
+          try {
+            await saveProfile(formData);
+            await update();
+            router.push("/student/dashboard");
+            router.refresh();
+          } catch {
+            setError("เกิดข้อผิดพลาด กรุณาลองใหม่");
+          }
+        });
+      }}
+      className="space-y-4"
+    >
+      <div>
+        <label className="block text-sm font-medium mb-1">👤 ชื่อ</label>
+        <input name="first_name" required className="input" />
+      </div>
+      <div>
+        <label className="block text-sm font-medium mb-1">👤 นามสกุล</label>
+        <input name="last_name" required className="input" />
+      </div>
+      <div>
+        <label className="block text-sm font-medium mb-1">🪪 รหัสนักศึกษา</label>
+        <input name="student_code" required className="input" />
+      </div>
+      {error && <p className="text-rose-600 text-sm">{error}</p>}
+      <button disabled={isPending} className="btn-gold w-full">
+        {isPending ? "กำลังบันทึก..." : "✅ บันทึกและเริ่มเรียน"}
+      </button>
+    </form>
+  );
+}

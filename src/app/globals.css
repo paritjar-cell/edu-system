@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #16332f;
+  --teal: #1f6f64;
+  --teal-dark: #14504a;
+  --brass: #b8874a;
+  --brass-light: #e6c98a;
+  --brass-deep: #8a6431;
+  --bg: #f6f4ee;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.625rem 1rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+    color: #fff;
+    background: var(--teal);
+  }
+  .btn-primary:hover { background: var(--teal-dark); }
+
+  .btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+    color: #2c2009;
+    background: linear-gradient(135deg, var(--brass-light), var(--brass));
+  }
+
+  .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+    border: 1px solid currentColor;
+    background: rgba(255,255,255,0.6);
+  }
+  .btn-outline:hover { background: #fff; }
+
+  .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+    color: #fff;
+    background: #e11d48;
+  }
+  .btn-danger:hover { background: #be123c; }
+
+  .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+    color: #fff;
+    background: #6b7280;
+  }
+  .btn-secondary:hover { background: #4b5563; }
+
+  .card {
+    border-radius: 0.75rem;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  .input {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(0,0,0,0.15);
+    padding: 0.5rem 0.75rem;
+    outline: none;
+  }
+  .input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(31,111,100,0.2);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge-success {   display: inline-flex;   align-items: center;   border-radius: 9999px;   padding: 0.125rem 0.625rem;   font-size: 0.75rem;   font-weight: 600; background: #d1fae5; color: #047857; }
+  .badge-danger {   display: inline-flex;   align-items: center;   border-radius: 9999px;   padding: 0.125rem 0.625rem;   font-size: 0.75rem;   font-weight: 600; background: #ffe4e6; color: #be123c; }
+  .badge-info {   display: inline-flex;   align-items: center;   border-radius: 9999px;   padding: 0.125rem 0.625rem;   font-size: 0.75rem;   font-weight: 600; background: #e0f2fe; color: #0369a1; }
+  .badge-warning {   display: inline-flex;   align-items: center;   border-radius: 9999px;   padding: 0.125rem 0.625rem;   font-size: 0.75rem;   font-weight: 600; background: #fef3c7; color: #92400e; }
+  .badge-secondary {   display: inline-flex;   align-items: center;   border-radius: 9999px;   padding: 0.125rem 0.625rem;   font-size: 0.75rem;   font-weight: 600; background: #f3f4f6; color: #4b5563; }
+}
