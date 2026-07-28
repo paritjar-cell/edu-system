@@ -27,21 +27,23 @@ export default async function AdminNewsPage({
 
       {error && (
         <div className="mb-4 rounded-lg bg-rose-50 text-rose-700 px-3 py-2 text-sm">
-          {errorMessages[error] || "เกิดข้อผิดพลาด"}
+          {errorMessages[error] || decodeURIComponent(error)}
         </div>
       )}
 
       <div className="card p-4 mb-6">
         <h3 className="font-semibold mb-3">เพิ่มข่าวสาร</h3>
-        <form action={addNews} className="space-y-3">
+        <form action={addNews} encType="multipart/form-data" className="space-y-3">
           <div className="grid md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1">หัวข้อข่าว *</label>
               <input name="title" required className="input" />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">URL รูปปก</label>
-              <input name="cover_image" className="input" />
+              <label className="block text-sm font-medium mb-1">รูปปก</label>
+              <input name="cover_image" placeholder="วาง URL รูป (ไม่บังคับ)" className="input mb-2" />
+              <input type="file" name="cover_image_file" accept="image/*" className="input" />
+              <small className="text-black/40">อัปโหลดไฟล์รูป หรือใส่ URL อย่างใดอย่างหนึ่ง (ถ้าอัปโหลดไฟล์จะใช้ไฟล์แทน URL)</small>
             </div>
           </div>
           <div>

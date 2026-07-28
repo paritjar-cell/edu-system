@@ -2,6 +2,9 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { formatDate } from "@/lib/utils";
 import type { NewsItem } from "@/lib/types";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function PublicNewsPage() {
   const db = supabaseAdmin();
   const today = new Date().toISOString().slice(0, 10);
