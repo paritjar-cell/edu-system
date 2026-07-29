@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { adminLogin } from "./login-actions";
 import LoginTabs from "./login-tabs";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import SiteNav from "./components/site-nav";
 
 export default async function Home({
   searchParams,
@@ -17,17 +17,12 @@ export default async function Home({
 
   return (
     <div className="flex-1 flex flex-col">
-      <nav className="border-b border-black/5 bg-white/70 backdrop-blur">
+      <nav className="relative border-b border-black/5 bg-white/70 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <span className="font-bold text-lg" style={{ color: "var(--teal)" }}>
             🎓 E-Learning
           </span>
-          <div className="hidden md:flex gap-4 text-sm">
-            <Link href="/about" className="hover:underline">เกี่ยวกับ</Link>
-            <Link href="/guide" className="hover:underline">คู่มือ</Link>
-            <Link href="/news" className="hover:underline">ข่าวสาร</Link>
-            <Link href="/contact" className="hover:underline">ติดต่อ</Link>
-          </div>
+          <SiteNav />
         </div>
       </nav>
 

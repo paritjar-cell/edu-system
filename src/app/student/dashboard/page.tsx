@@ -29,11 +29,8 @@ export default async function StudentDashboard() {
           <h2 className="text-2xl font-bold">
             สวัสดี {session.user.firstName} 👋
           </h2>
-          <p className="text-black/60 mt-1">🪪 รหัสนักศึกษา: {session.user.studentCode}</p>
+          <p className="text-black/60 mt-1">รหัสนักศึกษา: {session.user.studentCode}</p>
         </div>
-        <Link href="/student/results" className="btn-gold">
-          📊 ดูสรุปผลการเรียน
-        </Link>
       </div>
 
       {notDone.length > 0 && (
