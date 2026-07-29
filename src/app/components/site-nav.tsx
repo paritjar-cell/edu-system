@@ -2,12 +2,13 @@
 import { useState } from "react";
 import Link from "next/link";
 
-const links = [
+export const publicLinks = [
   { href: "/about", label: "เกี่ยวกับ" },
   { href: "/guide", label: "คู่มือ" },
   { href: "/news", label: "ข่าวสาร" },
   { href: "/contact", label: "ติดต่อ" },
 ];
+const links = publicLinks;
 
 export default function SiteNav({ showLoginButton = false }: { showLoginButton?: boolean }) {
   const [open, setOpen] = useState(false);

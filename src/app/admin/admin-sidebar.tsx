@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { doLogout } from "@/lib/logout-action";
+import { publicLinks } from "@/app/components/site-nav";
 
 const links = [
   { href: "/admin/dashboard", label: "แดชบอร์ด", icon: "📊" },
@@ -45,6 +46,19 @@ export default function AdminSidebar({ email }: { email: string }) {
           </Link>
         ))}
       </nav>
+      <div className="p-2 border-t border-white/10 mt-2 space-y-1">
+        <div className="px-3 py-1 text-xs text-white/40">หน้าสาธารณะ</div>
+        {publicLinks.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10 text-white/70"
+          >
+            {l.label}
+          </Link>
+        ))}
+      </div>
       <div className="p-2 border-t border-white/10 mt-2">
         <div className="px-3 py-2 text-xs text-white/50">{email}</div>
         <form action={doLogout}>
