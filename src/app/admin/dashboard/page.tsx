@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { formatDateTime } from "@/lib/utils";
+import { PassFailPie, UnitResultsBar, ActivityTrend, OverviewBar } from "./charts";
 
 export default async function AdminDashboard() {
   const db = supabaseAdmin();
@@ -26,6 +27,47 @@ export default async function AdminDashboard() {
     .order("taken_at", { ascending: false })
     .limit(10);
 
+  // ข้อมูลสำหรับกราฟแท่ง: ผ่าน/ไม่ผ่าน แยกตามหน่วยการเรียนรู้
+  const { data: allResults } = await db
+    .from("test_results")
+    .select("status, tests(unit_id, units(title))");
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const byUnit = new Map<string, { pass: number; fail: number }>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  for (const r of (allResults ?? []) as any[]) {
+    const title = r.tests?.units?.title;
+    if (!title) continue;
+    const entry = byUnit.get(title) ?? { pass: 0, fail: 0 };
+    if (r.status === "pass") entry.pass++;
+    else entry.fail++;
+    byUnit.set(title, entry);
+  }
+  const unitChartData = Array.from(byUnit.entries()).map(([unit, v]) => ({ unit, ...v }));
+
+  // ข้อมูลสำหรับกราฟเส้น: จำนวนครั้งที่ทำแบบทดสอบใน 7 วันล่าสุด
+  const days: { date: string; count: number }[] = [];
+  const dayKeys: string[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    dayKeys.push(key);
+    days.push({
+      date: d.toLocaleDateString("th-TH", { day: "2-digit", month: "2-digit" }),
+      count: 0,
+    });
+  }
+  const { data: recentResults } = await db
+    .from("test_results")
+    .select("taken_at")
+    .gte("taken_at", dayKeys[0]);
+  for (const r of recentResults ?? []) {
+    const key = String(r.taken_at).slice(0, 10);
+    const idx = dayKeys.indexOf(key);
+    if (idx >= 0) days[idx].count++;
+  }
+
   const stats = [
     { label: "นักเรียน", value: students ?? 0 },
     { label: "หน่วยการเรียนรู้", value: units ?? 0 },
@@ -33,6 +75,13 @@ export default async function AdminDashboard() {
     { label: "แบบทดสอบ", value: tests ?? 0 },
     { label: "ผ่านเกณฑ์", value: pass ?? 0 },
     { label: "ไม่ผ่าน", value: fail ?? 0 },
+  ];
+
+  const overviewChartData = [
+    { label: "นักเรียน", value: students ?? 0 },
+    { label: "หน่วย", value: units ?? 0 },
+    { label: "สื่อ", value: media ?? 0 },
+    { label: "แบบทดสอบ", value: tests ?? 0 },
   ];
 
   return (
@@ -46,6 +95,28 @@ export default async function AdminDashboard() {
             <div className="text-xs text-black/50 mt-1">{s.label}</div>
           </div>
         ))}
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4 mb-4">
+        <div className="card p-4">
+          <h3 className="font-semibold mb-3">สัดส่วนผ่าน/ไม่ผ่าน (ทุกแบบทดสอบ)</h3>
+          <PassFailPie pass={pass ?? 0} fail={fail ?? 0} />
+        </div>
+        <div className="card p-4">
+          <h3 className="font-semibold mb-3">ภาพรวมระบบ</h3>
+          <OverviewBar data={overviewChartData} />
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4 mb-4">
+        <div className="card p-4">
+          <h3 className="font-semibold mb-3">ผลสอบแยกตามหน่วยการเรียนรู้</h3>
+          <UnitResultsBar data={unitChartData} />
+        </div>
+        <div className="card p-4">
+          <h3 className="font-semibold mb-3">กิจกรรมการทำแบบทดสอบ 7 วันล่าสุด</h3>
+          <ActivityTrend data={days} />
+        </div>
       </div>
 
       <div className="card p-4">
