@@ -2,8 +2,9 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { auth } from "@/lib/auth";
 import type { Media, Question, Test, Unit, UnitProgress } from "@/lib/types";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { markContentViewed } from "./helpers";
+import { finishUnit } from "./actions";
 import TestTake from "./test-take";
 
 const MEDIA_ICON: Record<string, string> = {
@@ -29,7 +30,9 @@ export default async function LearnPage({
 
   const db = supabaseAdmin();
   const { data: unit } = await db.from("units").select("*").eq("id", unitId).maybeSingle<Unit>();
-  if (!unit) notFound();
+  if (!unit) {
+    redirect(session.user.role === "admin" ? "/admin/units" : "/student/dashboard");
+  }
 
   const { data: media } = await db
     .from("media")
@@ -166,10 +169,17 @@ export default async function LearnPage({
               <Link href={`/student/learn?unit_id=${unitId}&step=post${previewQs}`} className="btn-primary">
                 ถัดไป: ทำแบบทดสอบหลังเรียน →
               </Link>
-            ) : (
-              <Link href="/student/dashboard" className="btn-primary">
-                จบหน่วยการเรียนรู้ 🎉
+            ) : preview ? (
+              <Link href="/admin/dashboard" className="btn-primary">
+                จบหน่วยการเรียนรู้ 🎉 (โหมดพรีวิว)
               </Link>
+            ) : (
+              <form action={finishUnit}>
+                <input type="hidden" name="unit_id" value={unitId} />
+                <button type="submit" className="btn-primary">
+                  ✅ เรียนจบแล้ว — จบหน่วยการเรียนรู้นี้
+                </button>
+              </form>
             )}
           </div>
         </div>

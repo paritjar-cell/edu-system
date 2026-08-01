@@ -1,18 +1,9 @@
 "use server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import type { Question } from "@/lib/types";
-
-export interface TestResultState {
-  submitted: boolean;
-  score: number;
-  maxScore: number;
-  correct: number;
-  total: number;
-  pct: number;
-  status: "pass" | "fail" | null;
-  preview: boolean;
-}
+import type { TestResultState } from "./test-state";
 
 export async function submitTest(
   _prevState: TestResultState,
@@ -87,13 +78,27 @@ export async function submitTest(
   };
 }
 
-export const initialTestState: TestResultState = {
-  submitted: false,
-  score: 0,
-  maxScore: 0,
-  correct: 0,
-  total: 0,
-  pct: 0,
-  status: null,
-  preview: false,
-};
+
+// สำหรับหน่วยการเรียนรู้ที่ไม่มีแบบทดสอบก่อน/หลังเรียน — ให้นักเรียนกดปุ่ม
+// "เรียนจบแล้ว" เพื่อทำเครื่องหมายว่าหน่วยนี้เรียนจบสมบูรณ์
+export async function finishUnit(formData: FormData) {
+  const session = await auth();
+  if (!session || session.user.role !== "student") {
+    throw new Error("Unauthorized");
+  }
+  const unitId = Number(formData.get("unit_id"));
+
+  const db = supabaseAdmin();
+  await db.from("unit_progress").upsert(
+    {
+      user_id: Number(session.user.id),
+      unit_id: unitId,
+      pre_test_done: true,
+      content_viewed: true,
+      post_test_done: true,
+    },
+    { onConflict: "user_id,unit_id" }
+  );
+
+  redirect("/student/dashboard");
+}

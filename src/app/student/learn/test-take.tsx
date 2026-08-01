@@ -2,7 +2,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import type { Question, Test } from "@/lib/types";
-import { submitTest, initialTestState } from "./actions";
+import { submitTest } from "./actions";
+import { initialTestState } from "./test-state";
 
 const LABELS: Record<string, string> = { a: "ก", b: "ข", c: "ค", d: "ง" };
 
