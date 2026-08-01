@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { formatDateTime } from "@/lib/utils";
 import type { Unit } from "@/lib/types";
+import ResetButton from "./reset-button";
 
 export default async function ScoresPage({
   searchParams,
@@ -16,7 +17,7 @@ export default async function ScoresPage({
   let query = db
     .from("test_results")
     .select(
-      "score, max_score, total_questions, status, taken_at, users(first_name, last_name, student_code, email), tests(title, test_type, unit_id, units(title))"
+      "user_id, test_id, score, max_score, total_questions, status, taken_at, users(first_name, last_name, student_code, email), tests(title, test_type, unit_id, units(title))"
     )
     .order("taken_at", { ascending: false });
 
@@ -68,11 +69,13 @@ export default async function ScoresPage({
               <th className="py-2 pr-4">%</th>
               <th className="py-2 pr-4">สถานะ</th>
               <th className="py-2 pr-4">วันที่</th>
+              <th className="py-2 pr-4">จัดการ</th>
             </tr>
           </thead>
           <tbody>
             {results.map((r, i) => {
               const pct = r.max_score ? Math.round((r.score * 100) / r.max_score) : 0;
+              const studentName = `${r.users?.first_name ?? ""} ${r.users?.last_name ?? ""}`.trim() || r.users?.email;
               return (
                 <tr key={i} className="border-b last:border-0">
                   <td className="py-2 pr-4">{r.users?.student_code || "-"}</td>
@@ -93,12 +96,21 @@ export default async function ScoresPage({
                     </span>
                   </td>
                   <td className="py-2 pr-4">{formatDateTime(r.taken_at)}</td>
+                  <td className="py-2 pr-4">
+                    <ResetButton
+                      userId={r.user_id}
+                      testId={r.test_id}
+                      unitId={r.tests?.unit_id}
+                      testType={r.tests?.test_type}
+                      studentName={studentName}
+                    />
+                  </td>
                 </tr>
               );
             })}
             {results.length === 0 && (
               <tr>
-                <td colSpan={8} className="py-6 text-center text-black/40">
+                <td colSpan={9} className="py-6 text-center text-black/40">
                   ไม่มีข้อมูล
                 </td>
               </tr>
@@ -106,6 +118,9 @@ export default async function ScoresPage({
           </tbody>
         </table>
       </div>
+      <p className="text-xs text-black/40 mt-3">
+        💡 กด &quot;รีเซ็ต&quot; เพื่อลบผลคะแนนเดิมและให้นักเรียนทำแบบทดสอบนี้ใหม่ได้ — เลือกได้ว่าจะให้คะแนนเต็มตามปกติ หรือหักคะแนนในการทำครั้งถัดไป
+      </p>
     </div>
   );
 }

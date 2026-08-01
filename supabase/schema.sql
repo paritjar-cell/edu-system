@@ -116,6 +116,17 @@ create table if not exists contact_messages (
     created_at timestamptz default now()
 );
 
+-- ตั้งค่าการทำแบบทดสอบใหม่ (retake) — เมื่อแอดมินรีเซ็ตผลสอบให้นักเรียน
+-- สามารถกำหนดได้ว่าจะให้คะแนนเต็มตามปกติ หรือหักคะแนนกี่ % ในการทำครั้งถัดไป
+create table if not exists retake_settings (
+    id              bigint generated always as identity primary key,
+    user_id         bigint not null references users(id) on delete cascade,
+    test_id         bigint not null references tests(id) on delete cascade,
+    penalty_percent int not null default 0 check (penalty_percent >= 0 and penalty_percent <= 100),
+    created_at      timestamptz default now(),
+    unique (user_id, test_id)
+);
+
 -- อัปเดต updated_at ของ news อัตโนมัติ
 create or replace function set_updated_at() returns trigger as $$
 begin

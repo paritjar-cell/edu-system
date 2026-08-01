@@ -1,6 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase";
-import Link from "next/link";
-import { formatDateTime } from "@/lib/utils";
+import StudentsTable from "./students-table";
 
 export default async function StudentsPage({
   searchParams,
@@ -72,54 +71,7 @@ export default async function StudentsPage({
       </div>
 
       <div className="card p-4 overflow-x-auto">
-        {enriched.length === 0 ? (
-          <p className="text-center text-black/40 py-6">ไม่พบข้อมูลนักศึกษา</p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead className="text-left text-black/50 border-b">
-              <tr>
-                <th className="py-2 pr-4">รหัสนักศึกษา</th>
-                <th className="py-2 pr-4">ชื่อ-นามสกุล</th>
-                <th className="py-2 pr-4">อีเมล</th>
-                <th className="py-2 pr-4">หน่วยที่จบ</th>
-                <th className="py-2 pr-4">คะแนนเฉลี่ย</th>
-                <th className="py-2 pr-4">ทำแบบทดสอบล่าสุด</th>
-                <th className="py-2 pr-4">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {enriched.map((s) => (
-                <tr key={s.id} className="border-b last:border-0">
-                  <td className="py-2 pr-4">{s.student_code || "-"}</td>
-                  <td className="py-2 pr-4">
-                    {(s.first_name || s.last_name) ? `${s.first_name ?? ""} ${s.last_name ?? ""}` : "-"}
-                  </td>
-                  <td className="py-2 pr-4">{s.email}</td>
-                  <td className="py-2 pr-4">
-                    <span className="badge-info">
-                      {s.unitsCompleted}/{totalUnits ?? 0}
-                    </span>
-                  </td>
-                  <td className="py-2 pr-4">
-                    {s.avgScore !== null ? (
-                      <span className={s.avgScore >= 50 ? "badge-success" : "badge-danger"}>{s.avgScore}%</span>
-                    ) : (
-                      <span className="text-black/40">—</span>
-                    )}
-                  </td>
-                  <td className="py-2 pr-4">
-                    {s.lastActivity ? formatDateTime(s.lastActivity) : <span className="text-black/40">ยังไม่มีข้อมูล</span>}
-                  </td>
-                  <td className="py-2 pr-4">
-                    <Link href={`/admin/students/${s.id}`} className="btn-outline !py-1 !px-2 text-xs">
-                      ดูรายละเอียด
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <StudentsTable students={enriched} totalUnits={totalUnits ?? 0} />
       </div>
     </div>
   );

@@ -90,6 +90,14 @@ export interface NewsItem {
   updated_at: string;
 }
 
+export interface RetakeSetting {
+  id: number;
+  user_id: number;
+  test_id: number;
+  penalty_percent: number;
+  created_at: string;
+}
+
 export interface ContactMessage {
   id: number;
   name: string;

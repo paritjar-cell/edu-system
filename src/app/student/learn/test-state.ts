@@ -7,6 +7,7 @@ export interface TestResultState {
   pct: number;
   status: "pass" | "fail" | null;
   preview: boolean;
+  penaltyApplied: number;
 }
 
 export const initialTestState: TestResultState = {
@@ -18,4 +19,5 @@ export const initialTestState: TestResultState = {
   pct: 0,
   status: null,
   preview: false,
+  penaltyApplied: 0,
 };

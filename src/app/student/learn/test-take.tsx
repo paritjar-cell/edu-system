@@ -40,6 +40,11 @@ export default function TestTake({
           ทำถูก {state.correct} จาก {state.total} ข้อ
         </p>
         {state.preview && <p className="text-amber-600 mb-4">โหมดพรีวิว — ไม่ได้บันทึกคะแนน</p>}
+        {state.penaltyApplied > 0 && (
+          <p className="text-amber-600 mb-4">
+            ⚠️ คะแนนถูกหัก {state.penaltyApplied}% ตามที่แอดมินกำหนดไว้ในการทำแบบทดสอบรอบนี้
+          </p>
+        )}
         <Link href={nextHref} className="btn-primary">
           {type === "pre" ? "เริ่มเรียนเนื้อหา →" : "กลับหน้าหลัก"}
         </Link>

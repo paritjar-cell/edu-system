@@ -45,14 +45,38 @@ export async function submitTest(
   }
 
   const total = qs.length;
-  const pct = totalPoints > 0 ? (earned * 100) / totalPoints : 0;
+  let pct = totalPoints > 0 ? (earned * 100) / totalPoints : 0;
+  let penaltyApplied = 0;
+
+  if (!preview) {
+    // เช็คว่าแอดมินตั้งค่าหักคะแนนไว้สำหรับการทำแบบทดสอบนี้รอบนี้หรือไม่ (จากการกด "รีเซ็ต")
+    const { data: retakeSetting } = await db
+      .from("retake_settings")
+      .select("penalty_percent")
+      .eq("user_id", Number(session.user.id))
+      .eq("test_id", testId)
+      .maybeSingle();
+
+    if (retakeSetting && retakeSetting.penalty_percent > 0) {
+      penaltyApplied = retakeSetting.penalty_percent;
+      earned = earned * (1 - penaltyApplied / 100);
+      pct = totalPoints > 0 ? (earned * 100) / totalPoints : 0;
+      // ใช้ค่าหักคะแนนนี้ครั้งเดียว แล้วลบทิ้ง
+      await db
+        .from("retake_settings")
+        .delete()
+        .eq("user_id", Number(session.user.id))
+        .eq("test_id", testId);
+    }
+  }
+
   const status: "pass" | "fail" = pct >= 60 ? "pass" : "fail";
 
   if (!preview) {
     await db.from("test_results").insert({
       user_id: Number(session.user.id),
       test_id: testId,
-      score: earned,
+      score: Math.round(earned * 100) / 100,
       max_score: totalPoints,
       total_questions: total,
       correct_answers: correct,
@@ -68,13 +92,14 @@ export async function submitTest(
 
   return {
     submitted: true,
-    score: earned,
+    score: Math.round(earned * 100) / 100,
     maxScore: totalPoints,
     correct,
     total,
     pct: Math.round(pct),
     status,
     preview,
+    penaltyApplied,
   };
 }
 
