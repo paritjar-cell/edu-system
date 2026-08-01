@@ -25,12 +25,18 @@ export default async function StudentsPage({
   const { data: students } = await query;
 
   const { count: totalUnits } = await db.from("units").select("*", { count: "exact", head: true });
+  const { data: tests } = await db.from("tests").select("unit_id, test_type");
+  const preTestUnits = new Set((tests ?? []).filter((t) => t.test_type === "pre").map((t) => t.unit_id));
+  const postTestUnits = new Set((tests ?? []).filter((t) => t.test_type === "post").map((t) => t.unit_id));
 
   const enriched = await Promise.all(
     (students ?? []).map(async (s) => {
       const { data: progress } = await db.from("unit_progress").select("*").eq("user_id", s.id);
       const unitsCompleted = (progress ?? []).filter(
-        (p) => p.pre_test_done && p.content_viewed && p.post_test_done
+        (p) =>
+          (!preTestUnits.has(p.unit_id) || p.pre_test_done) &&
+          p.content_viewed &&
+          (!postTestUnits.has(p.unit_id) || p.post_test_done)
       ).length;
 
       const { data: results } = await db.from("test_results").select("percentage, taken_at").eq("user_id", s.id);

@@ -39,9 +39,24 @@ export default async function ResultsPage() {
         .limit(1)
         .maybeSingle();
 
+      const { data: preTest } = await db
+        .from("tests")
+        .select("id")
+        .eq("unit_id", u.id)
+        .eq("test_type", "pre")
+        .maybeSingle();
+      const { data: postTest } = await db
+        .from("tests")
+        .select("id")
+        .eq("unit_id", u.id)
+        .eq("test_type", "post")
+        .maybeSingle();
+
       const p = prog ?? { pre_test_done: false, content_viewed: false, post_test_done: false };
-      const completed = p.pre_test_done && p.content_viewed && p.post_test_done;
-      return { unit: u, prog: p, pre, post, completed };
+      // เช็คสถานะ "จบแล้ว" เทียบกับขั้นตอนที่แอดมินเพิ่มไว้จริงเท่านั้น
+      const completed =
+        (!preTest || p.pre_test_done) && p.content_viewed && (!postTest || p.post_test_done);
+      return { unit: u, prog: p, pre, post, hasPre: !!preTest, hasPost: !!postTest, completed };
     })
   );
 
@@ -82,11 +97,13 @@ export default async function ResultsPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ unit, prog, pre, post, completed }) => (
+            {rows.map(({ unit, prog, pre, post, hasPre, hasPost, completed }) => (
               <tr key={unit.id} className="border-b last:border-0">
                 <td className="py-2 pr-4 font-medium">{unit.title}</td>
                 <td className="py-2 pr-4 text-center">
-                  {pre ? (
+                  {!hasPre ? (
+                    <span className="text-black/30 italic">ไม่มี</span>
+                  ) : pre ? (
                     <span className={pre.status === "pass" ? "badge-success" : "badge-danger"}>
                       {pre.score}/{pre.total_questions}
                     </span>
@@ -98,7 +115,9 @@ export default async function ResultsPage() {
                   {prog.content_viewed ? "✅" : <span className="text-black/40">—</span>}
                 </td>
                 <td className="py-2 pr-4 text-center">
-                  {post ? (
+                  {!hasPost ? (
+                    <span className="text-black/30 italic">ไม่มี</span>
+                  ) : post ? (
                     <span className={post.status === "pass" ? "badge-success" : "badge-danger"}>
                       {post.score}/{post.total_questions}
                     </span>
