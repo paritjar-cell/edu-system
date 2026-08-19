@@ -22,8 +22,8 @@ export default function ProfileSetupForm() {
             // ที่อาจยังจำหน้า /student/dashboard เวอร์ชันเก่า (ก่อนอัปเดตโปรไฟล์)
             // ทำให้ redirect วนกลับมาที่หน้ากรอกโปรไฟล์ไม่รู้จบ
             window.location.href = "/student/dashboard";
-          } catch {
-            setError("เกิดข้อผิดพลาด กรุณาลองใหม่");
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "เกิดข้อผิดพลาด กรุณาลองใหม่");
           }
         });
       }}
