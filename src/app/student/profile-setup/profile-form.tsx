@@ -1,12 +1,10 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { saveProfile } from "./actions";
 
 export default function ProfileSetupForm() {
   const { update } = useSession();
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState("");
 
@@ -20,8 +18,10 @@ export default function ProfileSetupForm() {
           try {
             await saveProfile(formData);
             await update();
-            router.push("/student/dashboard");
-            router.refresh();
+            // ใช้ hard navigation แทน router.push เพื่อเลี่ยงปัญหา Router Cache
+            // ที่อาจยังจำหน้า /student/dashboard เวอร์ชันเก่า (ก่อนอัปเดตโปรไฟล์)
+            // ทำให้ redirect วนกลับมาที่หน้ากรอกโปรไฟล์ไม่รู้จบ
+            window.location.href = "/student/dashboard";
           } catch {
             setError("เกิดข้อผิดพลาด กรุณาลองใหม่");
           }
