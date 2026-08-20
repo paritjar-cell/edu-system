@@ -30,20 +30,20 @@ export default function ProfileSetupForm() {
       className="space-y-4"
     >
       <div>
-        <label className="block text-sm font-medium mb-1">👤 ชื่อ</label>
+        <label className="block text-sm font-medium mb-1">ชื่อ</label>
         <input name="first_name" required className="input" />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">👤 นามสกุล</label>
+        <label className="block text-sm font-medium mb-1">นามสกุล</label>
         <input name="last_name" required className="input" />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">🪪 รหัสนักศึกษา</label>
+        <label className="block text-sm font-medium mb-1">รหัสนักศึกษา</label>
         <input name="student_code" required className="input" />
       </div>
       {error && <p className="text-rose-600 text-sm">{error}</p>}
       <button disabled={isPending} className="btn-gold w-full">
-        {isPending ? "กำลังบันทึก..." : "✅ บันทึกและเริ่มเรียน"}
+        {isPending ? "กำลังบันทึก..." : "บันทึกและเริ่มเรียน"}
       </button>
     </form>
   );
