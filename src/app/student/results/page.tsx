@@ -2,6 +2,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { requireStudent } from "@/lib/guards";
 import type { Unit } from "@/lib/types";
 import Link from "next/link";
+import { unitHasTest } from "@/lib/db-helpers";
 
 export default async function ResultsPage() {
   const session = await requireStudent();
@@ -39,24 +40,13 @@ export default async function ResultsPage() {
         .limit(1)
         .maybeSingle();
 
-      const { data: preTest } = await db
-        .from("tests")
-        .select("id")
-        .eq("unit_id", u.id)
-        .eq("test_type", "pre")
-        .maybeSingle();
-      const { data: postTest } = await db
-        .from("tests")
-        .select("id")
-        .eq("unit_id", u.id)
-        .eq("test_type", "post")
-        .maybeSingle();
+      const hasPre = await unitHasTest(u.id, "pre");
+      const hasPost = await unitHasTest(u.id, "post");
 
       const p = prog ?? { pre_test_done: false, content_viewed: false, post_test_done: false };
       // เช็คสถานะ "จบแล้ว" เทียบกับขั้นตอนที่แอดมินเพิ่มไว้จริงเท่านั้น
-      const completed =
-        (!preTest || p.pre_test_done) && p.content_viewed && (!postTest || p.post_test_done);
-      return { unit: u, prog: p, pre, post, hasPre: !!preTest, hasPost: !!postTest, completed };
+      const completed = (!hasPre || p.pre_test_done) && p.content_viewed && (!hasPost || p.post_test_done);
+      return { unit: u, prog: p, pre, post, hasPre, hasPost, completed };
     })
   );
 

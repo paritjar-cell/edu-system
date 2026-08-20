@@ -26,7 +26,7 @@ export interface Media {
   unit_id: number;
   title: string;
   description: string | null;
-  media_type: "youtube" | "link" | "file" | "pdf" | "docx";
+  media_type: "youtube" | "link" | "file" | "pdf" | "docx" | "doc";
   media_url: string;
   youtube_id: string | null;
   file_path: string | null;

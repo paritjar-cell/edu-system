@@ -41,7 +41,19 @@ export async function addMedia(formData: FormData) {
     media_url = pub.publicUrl;
     media_type = ext;
   } else if (media_type === "youtube") {
+    if (!media_url) {
+      redirect(`/admin/media?unit_id=${unit_id}&error=${encodeURIComponent("ต้องระบุ URL ของ YouTube")}`);
+    }
     youtube_id = extractYouTubeId(media_url);
+    if (!youtube_id) {
+      redirect(
+        `/admin/media?unit_id=${unit_id}&error=${encodeURIComponent(
+          "ไม่พบรหัสวิดีโอจาก URL ที่ระบุ กรุณาตรวจสอบลิงก์ YouTube อีกครั้ง"
+        )}`
+      );
+    }
+  } else if (media_type === "link" && !media_url) {
+    redirect(`/admin/media?unit_id=${unit_id}&error=${encodeURIComponent("ต้องระบุ URL")}`);
   } else if (!media_url && media_type === "file") {
     redirect(`/admin/media?unit_id=${unit_id}&error=${encodeURIComponent("ต้องระบุ URL หรืออัปโหลดไฟล์")}`);
   }

@@ -1,11 +1,13 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { auth } from "@/lib/auth";
-import type { Media, Question, Test, Unit, UnitProgress } from "@/lib/types";
+import type { Media, Question, Unit, UnitProgress } from "@/lib/types";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { markContentViewed } from "./helpers";
 import { finishUnit } from "./actions";
 import TestTake from "./test-take";
+import { isProfileActuallyComplete } from "@/lib/guards";
+import { getUnitTest } from "@/lib/db-helpers";
 
 const MEDIA_ICON: Record<string, string> = {
   pdf: "📄",
@@ -26,7 +28,10 @@ export default async function LearnPage({
   const session = await auth();
   if (!session) redirect("/");
   if (session.user.role === "admin" && !preview) redirect("/admin/dashboard");
-  if (session.user.role === "student" && !session.user.profileComplete) redirect("/student/profile-setup");
+  if (session.user.role === "student" && !session.user.profileComplete) {
+    const actuallyComplete = await isProfileActuallyComplete(session.user.id);
+    if (!actuallyComplete) redirect("/student/profile-setup");
+  }
 
   const db = supabaseAdmin();
   const { data: unit } = await db.from("units").select("*").eq("id", unitId).maybeSingle<Unit>();
@@ -41,8 +46,8 @@ export default async function LearnPage({
     .order("sort_order")
     .returns<Media[]>();
 
-  const { data: pre } = await db.from("tests").select("*").eq("unit_id", unitId).eq("test_type", "pre").maybeSingle<Test>();
-  const { data: post } = await db.from("tests").select("*").eq("unit_id", unitId).eq("test_type", "post").maybeSingle<Test>();
+  const pre = await getUnitTest(unitId, "pre");
+  const post = await getUnitTest(unitId, "post");
 
   let progress: Pick<UnitProgress, "pre_test_done" | "content_viewed" | "post_test_done"> = {
     pre_test_done: false,
@@ -62,6 +67,12 @@ export default async function LearnPage({
   let step = stepParam || "content";
   if (step === "pre" && !pre) step = "content";
   if (step === "post" && !post) step = "done";
+  // ถ้าไม่ได้ระบุ step มา (เช่น กด "เริ่มเรียนเลย" จากแดชบอร์ด) และหน่วยนี้มี
+  // แบบทดสอบก่อนเรียนที่ยังไม่ได้ทำ ให้เริ่มที่แบบทดสอบก่อนเรียนก่อนเสมอ
+  // แทนที่จะข้ามตรงไปที่เนื้อหาทันที
+  if (!stepParam && pre && !progress.pre_test_done) {
+    step = "pre";
+  }
 
   if (step === "content" && !preview && !progress.content_viewed) {
     await markContentViewed(Number(session.user.id), unitId);
@@ -151,7 +162,15 @@ export default async function LearnPage({
                     <div>
                       <h5 className="font-medium">
                         {MEDIA_ICON[m.media_type] || "📎"}{" "}
-                        {m.media_type === "pdf" ? "ไฟล์ PDF" : m.media_type === "link" ? "ลิงก์ภายนอก" : "ไฟล์เอกสาร"}
+                        {m.media_type === "pdf"
+                          ? "ไฟล์ PDF"
+                          : m.media_type === "docx" || m.media_type === "doc"
+                          ? "ไฟล์เอกสาร Word"
+                          : m.media_type === "link"
+                          ? "ลิงก์ภายนอก"
+                          : m.media_type === "youtube"
+                          ? "วิดีโอ YouTube"
+                          : "ไฟล์แนบ"}
                       </h5>
                     </div>
                     <a href={m.media_url} target="_blank" className="btn-primary !py-1.5 !px-3 text-sm">

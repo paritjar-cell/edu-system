@@ -6,9 +6,9 @@ import ConfirmDeleteForm from "@/app/components/confirm-delete-form";
 export default async function TestsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ unit_id?: string }>;
+  searchParams: Promise<{ unit_id?: string; error?: string }>;
 }) {
-  const { unit_id } = await searchParams;
+  const { unit_id, error } = await searchParams;
   const unitId = Number(unit_id || 0);
 
   const db = supabaseAdmin();
@@ -36,6 +36,10 @@ export default async function TestsPage({
   return (
     <div className="p-6">
       <h2 className="text-2xl font-bold mb-6">จัดการแบบทดสอบ</h2>
+
+      {error && (
+        <div className="mb-4 rounded-lg bg-rose-50 text-rose-700 px-3 py-2 text-sm">{error}</div>
+      )}
 
       <div className="card p-4 mb-6">
         <h3 className="font-semibold mb-3">สร้างแบบทดสอบใหม่</h3>

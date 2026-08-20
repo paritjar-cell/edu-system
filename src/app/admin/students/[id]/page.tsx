@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate } from "@/lib/utils";
 import type { Unit } from "@/lib/types";
+import { unitHasTest } from "@/lib/db-helpers";
 
 export default async function StudentDetailPage({
   params,
@@ -47,30 +48,19 @@ export default async function StudentDetailPage({
         .limit(1)
         .maybeSingle();
 
-      const { data: preTest } = await db
-        .from("tests")
-        .select("id")
-        .eq("unit_id", u.id)
-        .eq("test_type", "pre")
-        .maybeSingle();
-      const { data: postTest } = await db
-        .from("tests")
-        .select("id")
-        .eq("unit_id", u.id)
-        .eq("test_type", "post")
-        .maybeSingle();
+      const hasPre = await unitHasTest(u.id, "pre");
+      const hasPost = await unitHasTest(u.id, "post");
 
       const p = prog ?? { pre_test_done: false, content_viewed: false, post_test_done: false };
       // เช็คสถานะ "จบแล้ว" เทียบกับขั้นตอนที่แอดมินเพิ่มไว้จริงเท่านั้น
-      const completed =
-        (!preTest || p.pre_test_done) && p.content_viewed && (!postTest || p.post_test_done);
+      const completed = (!hasPre || p.pre_test_done) && p.content_viewed && (!hasPost || p.post_test_done);
       return {
         unit: u,
         prog: p,
         pre: preRes,
         post: postRes,
-        hasPre: !!preTest,
-        hasPost: !!postTest,
+        hasPre,
+        hasPost,
         completed,
       };
     })

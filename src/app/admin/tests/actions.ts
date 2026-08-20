@@ -12,6 +12,24 @@ export async function addTest(formData: FormData) {
   if (!unit_id || !title) redirect(`/admin/tests?unit_id=${unit_id}`);
 
   const db = supabaseAdmin();
+
+  // ป้องกันการสร้างแบบทดสอบประเภทเดียวกันซ้ำในหน่วยเดียวกัน (เช่น มี "ก่อนเรียน" 2 อัน)
+  // เพราะจะทำให้หน้าเรียนของนักเรียน error เนื่องจากระบบคาดว่าจะมีได้แค่ 1 อันต่อประเภท
+  const { data: existing } = await db
+    .from("tests")
+    .select("id")
+    .eq("unit_id", unit_id)
+    .eq("test_type", test_type)
+    .limit(1);
+  if (existing && existing.length > 0) {
+    const label = test_type === "pre" ? "ก่อนเรียน" : "หลังเรียน";
+    redirect(
+      `/admin/tests?unit_id=${unit_id}&error=${encodeURIComponent(
+        `หน่วยนี้มีแบบทดสอบ${label}อยู่แล้ว ลบอันเดิมก่อนถึงจะสร้างใหม่ได้`
+      )}`
+    );
+  }
+
   await db.from("tests").insert({ unit_id, test_type, title });
   revalidatePath("/admin/tests");
   redirect(`/admin/tests?unit_id=${unit_id}`);

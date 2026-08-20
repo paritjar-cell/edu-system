@@ -17,14 +17,19 @@ export default function ProfileSetupForm() {
         startTransition(async () => {
           try {
             await saveProfile(formData);
-            await update();
-            // ใช้ hard navigation แทน router.push เพื่อเลี่ยงปัญหา Router Cache
-            // ที่อาจยังจำหน้า /student/dashboard เวอร์ชันเก่า (ก่อนอัปเดตโปรไฟล์)
-            // ทำให้ redirect วนกลับมาที่หน้ากรอกโปรไฟล์ไม่รู้จบ
-            window.location.href = "/student/dashboard";
           } catch (err) {
             setError(err instanceof Error ? err.message : "เกิดข้อผิดพลาด กรุณาลองใหม่");
+            return;
           }
+          // พยายามรีเฟรช session token ให้ทันสมัย แต่ถ้าล้มเหลว/ช้าก็ไม่ต้องรอ
+          // เพราะฝั่งเซิร์ฟเวอร์ (guards.ts) จะเช็คกับฐานข้อมูลจริงซ้ำอีกชั้นอยู่แล้ว
+          try {
+            await update();
+          } catch {
+            // เพิกเฉย ไม่บล็อกการนำทาง
+          }
+          // ใช้ hard navigation แทน router.push เพื่อเลี่ยงปัญหา Router Cache
+          window.location.href = "/student/dashboard";
         });
       }}
       className="space-y-4"
